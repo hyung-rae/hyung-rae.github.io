@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>우형래 | 프론트엔드 개발자</title>
+  <meta name="description" content="커머스 SaaS에서 관리자부터 노코드 웹빌더까지 7개 서비스를 맡아 온 프론트엔드 개발자 우형래의 포트폴리오">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="우형래 | 프론트엔드 개발자">
+  <meta property="og:description" content="커머스 SaaS에서 관리자부터 노코드 웹빌더까지 7개 서비스를 맡아 온 프론트엔드 개발자">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hero { padding: 24px 0 8px; }
+    .hero .links a { font-weight: 600; }
+
+    /* 회사·사이드 탭 */
+    .tabs { display: flex; gap: 4px; margin: 56px 0 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .tabs button { flex: none; margin-bottom: -1px; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .tabs button:hover { color: var(--fg); }
+    .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* 목록 카드 */
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+    .card h4 { font-size: 16px; margin: 0 0 2px; }
+    .card .badge { align-self: flex-start; margin-bottom: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+
+    /* 회사 → 제품 그룹 */
+    .company-meta { margin-bottom: 8px; }
+    .group { padding: 28px 0; border-top: 1px dashed var(--line); }
+    .company-meta + .group { border-top: 0; padding-top: 8px; }
+    .group > h3 { font-size: 19px; }
+    .group > .meta { margin-bottom: 16px; }
+    .sub-label { margin: 24px 0 10px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .card > p:last-child { margin-bottom: 0; }
+    .card .links { margin: 0 0 12px; }
+
+    /* 클릭하면 상세가 열리는 카드 */
+    a.card { display: flex; flex-direction: column; color: inherit; text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+    a.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    a.card p { color: var(--muted); font-size: 14px; }
+    a.card .more { margin-top: auto; padding-top: 6px; color: var(--accent); font-size: 14px; font-weight: 600; }
+    a.card.main { padding: 24px; }
+    a.card.main h4 { font-size: 18px; }
+
+    .shot {
+      margin: 18px 0;
+      aspect-ratio: 16 / 10;
+      max-width: 480px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .card .shot { margin: 14px 0; }
+    .shot-img { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; margin: 14px 0; border: 1px solid var(--line); border-radius: var(--radius); }
+    .site-links { font-size: 14px; margin: -4px 0 10px; }
+
+    /* 상세 모달 */
+    dialog.detail {
+      width: min(860px, calc(100% - 32px));
+      max-width: none;
+      max-height: calc(100% - 48px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--fg);
+    }
+    dialog.detail::backdrop { background: rgb(0 0 0 / 0.55); }
+    body:has(dialog[open]) { overflow: hidden; }
+    .detail-body { padding: 8px 36px 40px; }
+    .detail .close { position: sticky; top: 0; display: flex; justify-content: flex-end; padding: 12px 12px 0; background: linear-gradient(var(--bg) 70%, transparent); z-index: 1; }
+    .detail .close button {
+      width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--card); color: var(--fg); font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+    }
+    .detail .close button:hover { border-color: var(--accent); color: var(--accent); }
+    .detail h3 { font-size: 22px; }
+    .detail h4 { color: var(--muted); font-size: 13px; letter-spacing: 0.06em; margin-top: 26px; }
+
+    .why {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+    .why p:last-child { margin-bottom: 0; }
+
+    .ts dl { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px 16px; margin: 18px 0 0; }
+    .ts dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+    .ts dd { margin: 0; }
+    .lesson { margin: 18px 0 0; padding-left: 14px; border-left: 3px solid var(--accent); font-weight: 600; }
+
+    .quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+    .quotes li { margin: 0; }
+    .quotes blockquote { height: 100%; margin: 0; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; }
+    .quotes p { margin: 0 0 8px; }
+    .quotes footer { margin: 0; font-size: 13px; color: var(--muted); }
+
+    body > main > footer { margin-top: 80px; font-size: 13px; color: var(--muted); }
+
+    @media print {
+      .tabs { display: none; }
+      [role="tabpanel"][hidden] { display: block; }
+    }
+
+    @media (max-width: 640px) {
+      .tabs { margin-top: 40px; gap: 0; }
+      .tabs button { flex: 1 1 auto; padding: 10px 4px; font-size: 14px; }
+      .cards, .quotes { grid-template-columns: 1fr; }
+      dialog.detail { width: 100%; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; }
+      .detail-body { padding: 4px 20px 40px; }
+      .ts dl { grid-template-columns: 1fr; gap: 2px; }
+      .ts dd { margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <h1>우형래</h1>
+    <p class="meta">프론트엔드 개발자 · 포트폴리오</p>
+    <p class="lead">이력서에 요약한 프로젝트를 문제·설계 이유·검증 과정 중심으로 풀어 썼습니다.<br>경력과 기술 스택은 이력서에 정리했습니다.</p>
+    <ul class="links">
+      <li><a href="resume.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>이력서</a></li>
+      <li><a href="https://github.com/hyung-rae"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a></li>
+      <li><a href="mailto:woohr1109@gmail.com"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Email</a></li>
+    </ul>
+  </header>
+
+  <!-- 회사·사이드 탭. JS가 없으면 탭 목록은 숨고 세 패널이 모두 보인다 -->
+  <div class="tabs" role="tablist" aria-label="경력 구분" hidden>
+    <button type="button" role="tab" id="tab-squares" aria-controls="squares">주식회사 스퀘어스</button>
+    <button type="button" role="tab" id="tab-aidkr" aria-controls="aidkr">한국축산데이터</button>
+    <button type="button" role="tab" id="tab-side" aria-controls="side">사이드 프로젝트</button>
+  </div>
+
+  <!-- 회사 → 제품별 그룹. 카드에 "자세히 보기"가 있으면 아래 dialog로 상세가 열린다 -->
+  <section id="squares" role="tabpanel" aria-labelledby="tab-squares">
+    <p class="meta company-meta">2022.08 ~ 현재 · 노코드 웹빌더 Qshop·QUV를 만드는 커머스 SaaS</p>
+
+    <div class="group" id="g-site">
+      <h3>Qshop 사이트 · 노코드 웹빌더</h3>
+      <p class="meta">고객이 웹빌더로 만든 페이지를 방문객에게 그리는 사이트와, 그 페이지를 편집하는 에디터</p>
+      <div class="cards">
+        <a class="card main" href="#ssr">
+          <span class="badge">대표</span>
+          <h4>AI 검색(GEO) 대응 서버 사이드 렌더링(SSR) 전환</h4>
+          <p class="meta">2026.08 ~ 2026.11 · 1인 프로젝트</p>
+          <p>서버 하나가 여러 고객 사이트를 렌더하는 구조라, 데이터 섞임·hydration 오류를 켜기 전에 숫자로 판정하는 도구부터 만들었습니다.</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+
+      <p class="sub-label">트러블슈팅</p>
+      <div class="cards">
+        <a class="card ts-card" href="#ts-thumbnail">
+          <h4>배포한 게 없는데 썸네일이 자글거린다</h4>
+          <p>코드 변경 없이 생긴 렌더링 이슈 — 원인은 Chrome 149의 <code>image-rendering</code> 적용</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+        <a class="card ts-card" href="#ts-border">
+          <h4>Windows에서만 사라지는 1px 테두리</h4>
+          <p>디스플레이 배율이 만드는 소수점 픽셀을 Windows는 0으로 내린다</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+        <a class="card ts-card" href="#ts-devtools">
+          <h4>개발자도구를 켜면 사라지는 버그</h4>
+          <p>computed style은 정상인데 픽셀만 공백 — 3D 회전과 GPU 합성 레이어</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="group" id="g-quv">
+      <h3>QUV</h3>
+      <p class="meta">레거시 PHP로 운영 중인 노코드 웹빌더 — 에디터·대시보드</p>
+      <div class="cards">
+        <a class="card main" href="#migration">
+          <span class="badge">대표</span>
+          <h4>제휴사 SSO 종료에 따른 회원 계정 이관</h4>
+          <p class="meta">2026.07 ~ 현재 · 팀 2명</p>
+          <p>두 DB를 한 트랜잭션으로 묶을 수 없어, 로그인 계정부터 확정하고 실패는 케이스별 알림·원복으로 마무리하게 설계했습니다.</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="group" id="g-team">
+      <h3>개발 환경 · 협업</h3>
+      <p class="meta">특정 제품이 아니라 여러 레포에 걸친 팀의 작업 방식</p>
+      <div class="cards">
+        <a class="card main" href="#ai">
+          <span class="badge">대표</span>
+          <h4>AI 에이전트 협업 체계 구축</h4>
+          <p class="meta">2026.07 ~ 현재 · 개발팀 공용, 5개 레포</p>
+          <p>리뷰 지적·팀 용어·작업 지식이 세션마다 사라지지 않도록 규칙을 훅으로 자동 주입하는 체계를 만들고, 릴리즈·배포도 자동화했습니다.</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="group" id="g-partner">
+      <h3>Qshop Partner</h3>
+      <p class="meta">전문가와 고객을 잇는 매칭 플랫폼</p>
+      <div class="cards">
+        <a class="card main" href="#partner">
+          <span class="badge">대표</span>
+          <h4>전문가 매칭 플랫폼 신규 런칭</h4>
+          <p class="meta">2025.07 ~ 2026.01 · 팀 4명</p>
+          <p>백엔드 API가 없는 상태에서, 설정 하나로 실제 API로 바뀌는 모킹 계층을 두고 화면 개발을 먼저 시작했습니다.</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="group" id="g-admin">
+      <h3>Qshop 관리자</h3>
+      <p class="meta">쇼핑몰 운영자가 상품·주문·결제를 관리하는 관리자</p>
+      <div class="cards">
+        <a class="card main" href="#admin">
+          <span class="badge">대표</span>
+          <h4>쇼핑몰 관리자 (Qshop Admin)</h4>
+          <p class="meta">2022.11 ~ 현재 · 초기 구축 팀 7명</p>
+          <p>본격 구축 단계부터 4년째 맡고 있는 관리자입니다. 토스페이먼츠 결제, 대용량 파일 업로드, 공용 컴포넌트, 추가옵션·엑셀 일괄 등록을 만들었습니다.</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="group" id="g-landing">
+      <h3>Qshop 랜딩</h3>
+      <p class="meta">Qshop 서비스 소개·가입 페이지</p>
+      <div class="cards">
+        <a class="card main" href="#landing">
+          <span class="badge">대표</span>
+          <h4>자사 서비스 랜딩페이지 리뉴얼</h4>
+          <p class="meta">2025.08 ~ 2025.11 · FE 1(단독)</p>
+          <p>이탈 지점을 알 수 없던 랜딩에 유입부터 이탈까지 추적하는 분석 환경을 만들고, 화면과 인터랙션을 다시 만들었습니다.</p>
+          <span class="more">자세히 보기 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="aidkr" role="tabpanel" aria-labelledby="tab-aidkr">
+    <p class="meta company-meta">2022.03 ~ 2022.07</p>
+    <div class="cards">
+      <a class="card main" href="#aidkr-web">
+        <h4>회사 홈페이지 · 팜스플랜 랜딩</h4>
+        <p class="meta">2022.03 ~ 2022.07 · FE 1(단독)</p>
+        <p>회사 홈페이지를 Next.js로 다시 만들고, 자사 서비스 팜스플랜의 랜딩페이지를 개발했습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="side" role="tabpanel" aria-labelledby="tab-side">
+    <div class="cards">
+      <article class="card" id="history-shorts">
+        <h4>역사 쇼츠 채널 — AI 에이전트 콘텐츠 제작 파이프라인</h4>
+        <p class="meta">2026.11 ~ 현재 · 개인</p>
+        <ul class="links">
+          <li><a href="https://github.com/hyung-rae/history-shorts"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub 저장소</a></li>
+          <li><a href="https://www.youtube.com/@%EC%97%AD%EC%B0%B8%EC%8B%9C"><svg aria-hidden="true" viewBox="0 0 28 20"><rect width="28" height="20" rx="5" fill="#ff0000"/><path d="M11.2 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>YouTube 채널</a></li>
+        </ul>
+        <figure class="shot todo"><figcaption>📷 단계 흐름도 (스킬 9개 · 사람 승인 지점)</figcaption></figure>
+      </article>
+    </div>
+  </section>
+
+  <!-- 동료 리뷰 -->
+  <section aria-labelledby="reviews">
+    <h2 id="reviews">동료 리뷰</h2>
+    <p class="meta">Qshop Admin 런칭 직후 사내 익명 동료 리뷰(2024.01)에서 옮겼습니다.</p>
+    <ul class="quotes">
+      <li><blockquote>
+        <p>맡긴 업무에 대한 책임감이 뛰어나시고, 항상 만족스러운 결과를 내주십니다. 작업 중이신 파트에 대해 어떤식으로 어떻게 진행되고 있는지 묻지 않아도 잘 정리해서 공유해주시고 피드백 반영도 빠릅니다.</p>
+        <footer>— 구성원 역량 리뷰</footer>
+      </blockquote></li>
+      <li><blockquote>
+        <p>기술적인 면이나 팀 내 컨벤션 등 필요한 부분이 생기면 망설이지 않고 자유롭게 의견을 묻고 동료들과 의논을 하십니다. 그로 인해서 신기술, 컨벤션 등등 이전에 없었던 것을 새롭게 도입할 수 있게 항상 많은 노력과 열정이 있으신 것 같습니다.</p>
+        <footer>— 동료 리뷰</footer>
+      </blockquote></li>
+      <li><blockquote>
+        <p>중간중간 일정이 틀어지거나 기존의 진행 계획과 달라질 경우 이 부분들을 놓칠 수 있는데, 프로젝트를 진행할 때 주도적으로 일을 진행할 수 있는 좋은 점을 가지고 있는 것 같습니다.</p>
+        <footer>— 동료 리뷰</footer>
+      </blockquote></li>
+      <li><blockquote>
+        <p>개발적으로도 성능 개선이나 코드 간편화에 대해 고민하는 것이 보여 짧은 시간 내 빠르게 성장하신 것 같습니다.</p>
+        <footer>— 동료 리뷰</footer>
+      </blockquote></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>© 2026 우형래 · <a href="mailto:woohr1109@gmail.com">woohr1109@gmail.com</a></p>
+  </footer>
+
+</main>
+
+<!-- ───────── 상세 (카드를 누르면 모달로 열림, 주소 #id로 바로 열 수도 있음) ───────── -->
+
+<dialog class="detail" id="ssr" aria-labelledby="ssr-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="ssr-t">AI 검색(GEO) 대응 서버 사이드 렌더링(SSR) 전환</h3>
+    <p class="meta">2026.08 ~ 2026.11 · 1인 프로젝트 · Claude Code</p>
+
+    <h4>배경</h4>
+    <p>고객이 에디터로 만든 페이지는 JSON으로 저장되고, 사이트(Next.js Pages Router)는 이 JSON을 브라우저에서 받아 그렸습니다. 이 페이지를 SSR로 바꾸려는데, 서버 프로세스 하나가 <strong>여러 고객 사이트를 동시에 렌더</strong>해 전역 스토어를 그대로 쓰면 A 사이트 HTML에 B 사이트 데이터가 섞일 수 있었습니다.<br>
+    섞임과 hydration 오류는 화면에 드러나지 않아 <strong>켜고 나서 발견하면 늦습니다.</strong> 그래서 켜기 전에 판정 도구부터 만들었습니다.</p>
+
+    <ol class="flow" aria-label="SSR 전환 단계">
+      <li><b>0단계</b>안전망 — 교차 오염 검사 · hydration 판정</li>
+      <li><b>1단계</b>스토어 5개를 요청별 인스턴스로</li>
+      <li><b>하네스</b>위젯 102 fixture × 2</li>
+      <li><b>활성화</b>킬스위치로 단계적 적용</li>
+    </ol>
+
+    <h4>한 일</h4>
+    <ul>
+      <li><strong>0단계 안전망</strong> — 두 사이트를 순차·동시 요청해 섞임을 잡는 교차 오염 검사, prod에서 조용히 CSR로 덮이는 hydration 오류를 잡는 E2E, 응답 시간 로그. "섞임 0 · hydration 오류 0 · 응답 시간 기준 이내"를 숫자로 판정</li>
+      <li><strong>요청별 스토어</strong> — 서버 초기값이 필요한 스토어 5개를 요청마다 새로 만들고, 남은 싱글톤 16개는 서버 쓰기 가드와 ESLint 규칙으로 정적 접근 차단</li>
+      <li><strong>위젯 SSR 하네스</strong> — 렌더 fixture 102개 × 데스크톱·모바일을 실서버로 요청해 서버 렌더 확인, 서버에서 죽던 위젯 수정</li>
+      <li><strong>Suspense #421</strong> — 경계가 매번 서버 마크업을 버리던 원인을 규명해 제거</li>
+      <li><strong>레거시 사이트</strong> — 커스텀 페이지·상품 상세·게시글 상세 본문 SSR + JSON-LD</li>
+    </ul>
+
+    <h4>켜기 전후로 고친 서버 결함</h4>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">문제</th><th scope="col">원인</th><th scope="col">결과</th></tr></thead>
+        <tbody>
+          <tr><td>없는 정적 파일 요청이 SSR을 유발</td><td>catch-all 라우트가 <code>/_next/*</code>까지 수신</td><td>정적 파일 1건당 백엔드 호출 <strong>10 → 0건</strong> (프로덕션 계측)</td></tr>
+          <tr><td>SSR 자기 재귀 호출</td><td>내부 API 경로가 자기 자신을 다시 호출</td><td>Express 레벨에서 차단</td></tr>
+          <tr><td>요청당 서버 메모리 누적</td><td>transports 없는 winston 로거, Recoil atom effect</td><td>메모리 누수 제거</td></tr>
+          <tr><td>롤링 배포 중 정적 자산 404</td><td>구·신 빌드 자산이 같은 서버에 혼재</td><td>정적 자산을 <strong>S3·CDN으로 분리</strong></td></tr>
+          <tr><td>배포 시 70초 지연 후 강제 종료</td><td>PM2 <code>shutdown</code> IPC 미처리</td><td>즉시 graceful 종료</td></tr>
+          <tr><td>서버 HTML 스크립트 주입 위험 (XSS)</td><td>JSON-LD의 <code>&lt;</code> 미이스케이프, 텍스트 위젯 <code>&lt;script&gt;</code></td><td>서버·클라이언트 모두 무력화</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">적용 후 서버 메모리 사용률 54.4% → 59.0% (Grafana, 적용 전후 9일 평균)</p>
+    <figure class="shot todo"><figcaption>📷 같은 페이지의 view-source 전/후 (본문 없음 → 본문 있음)</figcaption></figure>
+
+    <h4>돌아보면</h4>
+    <p class="todo">판정 도구를 먼저 만든 덕분에 안전하게 켤 수 있었지만, 검색 노출·LCP 같은 결과 지표의 기준값을 켜기 전에 찍어 두지 못해 전후 비교가 약합니다. 다음에는 안전 지표와 함께 결과 지표의 출발점도 먼저 기록하겠습니다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail" id="migration" aria-labelledby="migration-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="migration-t">제휴사 SSO 종료에 따른 회원 계정 이관</h3>
+    <p class="meta">2026.07 ~ 현재 (제휴 종료 2027.01) · 팀 2명(본인, 인프라 1) · Claude Code</p>
+
+    <figure class="shot todo"><figcaption>📷 계정 전환 화면(모바일) + Slack 실패 알림 예시 — 고객 이메일·휴대폰 가림</figcaption></figure>
+
+    <h4>어려운 점</h4>
+    <ul>
+      <li>이메일이 이미 다른 계정에 쓰여 단순 전환이 안 되는 고객 <strong>106명</strong></li>
+      <li>오토로드조차 없는 레거시 PHP 모놀리스</li>
+      <li>가입 중단·요금제 변경·약관 개정이 <strong>시행일마다 맞물린</strong> 일정</li>
+    </ul>
+
+    <ol class="flow" aria-label="시행 일정">
+      <li><b>7월</b>로그인 전수 조사 · SSO 분석</li>
+      <li><b>9월</b>가입 중단 · 약관 개정 · 전환 페이지</li>
+      <li><b>10/1</b>계정 전환 · 병합 시행</li>
+      <li><b>12월</b>사이트 생성 · 결제 중단 안내</li>
+      <li><b>2027.01.01</b>제휴 종료</li>
+    </ol>
+
+    <h4>전환 · 병합</h4>
+    <ul>
+      <li><strong>전환 플로우</strong> — 로그인 시스템을 전수 조사하고 SSO를 분석해 본인 확인 → 비밀번호 재설정 → 회원·사이트 채널 일괄 전환으로 설계</li>
+      <li><strong>계정 병합</strong> — 이메일이 겹친 106명은 기존 계정으로 합치고 사이트 소유권을 옮김</li>
+      <li><strong>시행일 스위치</strong> — 날짜 기반 스위치로 가입 중단·요금제 전환·약관 개정·서비스 종료를 일정대로 자동 시행, 내부망에서 먼저 검증</li>
+    </ul>
+
+    <h4>실패 대응</h4>
+    <ul>
+      <li><strong>계정 먼저 확정</strong> — 반쪽 계정·중복 병합을 막고, 이후 사이트 단계 실패는 롤백 대신 알림·조치로 마무리 (사이트 후처리는 40초 시간 예산)</li>
+      <li><strong>케이스 24종</strong>(전환 8 · 병합 16) — 케이스마다 긴급도(🔴🟠🟢)·고객 영향·운영 조치를 한 곳에 정의해 Slack으로 전달. 🔴면 @here, 개인정보 제외</li>
+      <li><strong>중단 감지</strong> — DB 연결 실패·timeout으로 요청이 끊겨도 종료 훅으로 <strong>멈춘 단계</strong>를 알림</li>
+      <li><strong>운영 화면</strong> — 이관 현황, 셀프 재설정·계정 병합 원복</li>
+      <li><strong>보안 결함</strong> — 휴대폰 인증 경로 SQL 인젝션 3곳, 비밀번호 찾기 메일 오발송</li>
+    </ul>
+
+    <ol class="flow" aria-label="계정 병합 흐름">
+      <li><b>1</b>본인 확인</li>
+      <li><b>2</b>계정 정리를 먼저 커밋</li>
+      <li><b>3</b>사이트 소유권 이전 · 만기 사이트 삭제 (40초 예산)</li>
+      <li><b>실패 시</b>케이스 코드 Slack 알림 → 운영팀이 원복·마무리</li>
+    </ol>
+
+    <div class="why todo">
+      <p><strong>왜 이 방법인가</strong> — 계정 정리를 먼저 커밋한 것은 사이트 후처리가 중간에 실패해도 반쪽짜리 계정이나 중복 병합이 남지 않게 하기 위해서입니다. 실패한 사이트 처리는 고객에게 보이지 않고 운영팀이 알림을 받아 마무리합니다.</p>
+      <p>시행일을 날짜 스위치로 만든 것은 시행일마다 당일 배포에 기대면 일정과 배포 사고가 겹치기 때문입니다. 미리 배포해 두고 날짜가 되면 켜지게 했습니다.</p>
+    </div>
+
+    <h4>돌아보면</h4>
+    <p class="todo">같은 검사를 두 경로(AJAX 사전검사·서버 제출)가 따로 가지고 있어 한쪽에만 escape가 빠져 있었습니다. 레거시를 고칠 때는 기능만이 아니라 같은 로직이 복제된 다른 경로까지 함께 봐야 한다는 걸 배웠습니다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail" id="ai" aria-labelledby="ai-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="ai-t">AI 에이전트 협업 체계 구축</h3>
+    <p class="meta">2026.07 ~ 현재 · 개발팀 공용, 5개 레포 · Claude Code (도입·기본 설정은 동료)</p>
+
+    <figure class="shot todo"><figcaption>📷 세션 시작 시 규칙이 자동 주입되는 터미널 화면</figcaption></figure>
+
+    <h4>문제별 장치</h4>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">문제</th><th scope="col">장치</th></tr></thead>
+        <tbody>
+          <tr><td>같은 리뷰 지적 반복</td><td>리뷰 지적을 <code>R-NNN</code>(코드) / <code>W-NNN</code>(작업 방식) 규칙으로 누적(레포당 9~13개)하고 <strong>세션 시작 훅으로 자동 주입</strong></td></tr>
+          <tr><td>팀 용어 혼동</td><td>용어사전(<code>glossary</code>) + 등록 커맨드 — 코드에서 확인한 항목만 등록 (레포당 16~28개)</td></tr>
+          <tr><td>정본 문서 임의 수정</td><td>규칙·용어사전·가이드 수정 시 <strong>승인 강제 훅</strong></td></tr>
+          <tr><td>지식 증발</td><td>작업 문서 체계(조사·계획·스펙·QA·로그 + 색인)와 지식 라우팅 커맨드로 정본 한 곳에 기록</td></tr>
+          <tr><td>서비스 간 사이드 이펙트</td><td>홈페이지↔에디터·관리자, 관리자↔쇼핑몰이 주고받는 값을 <strong>계약</strong>으로 기록하고, 작업 계획에 건드릴 파일·<strong>영향 범위</strong>·확인 방법을 쓰게 해 착수 전에 확인</td></tr>
+          <tr><td>온보딩</td><td>레이어별 <code>CLAUDE.md</code>(레포당 11~12개) — 사람과 에이전트가 같은 문서로 온보딩</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ol class="flow" aria-label="규칙 순환">
+      <li><b>1</b>리뷰 지적</li>
+      <li><b>2</b><code>/rule</code>로 R·W 규칙 등록</li>
+      <li><b>3</b>세션 시작 훅이 자동 주입</li>
+      <li><b>4</b>다음 세션에서 규칙 준수</li>
+    </ol>
+    <p class="flow-note">새 지적이 나오면 1로 돌아가고, 규칙 파일은 보호 훅이 승인 없는 수정을 막습니다.</p>
+
+    <div class="why todo">
+      <p><strong>왜 이 방법인가</strong> — 에이전트에게 규칙을 "부탁"하면 세션이 바뀔 때마다 잊습니다. 그래서 기억에 맡기지 않고 세션 시작 훅으로 매번 불러오게 했고, 규칙 파일은 보호 훅으로 승인 없이 바뀌지 않게 했습니다.</p>
+    </div>
+
+    <h4>쓰임</h4>
+    <ul>
+      <li>한 레포에서 <strong>동료 2명이 직접 규칙·용어를 등록</strong></li>
+      <li>레거시 PHP 레포에서 이 체계로 <a href="#migration">회원 계정 이관</a>을 진행하며 함정·결정을 <code>CLAUDE.md</code>·작업 문서에 남김</li>
+    </ul>
+
+    <h4>배포 · 릴리즈 자동화 (2026.07 ~ 2026.11)</h4>
+    <p>gitmoji 커밋 컨벤션을 팀에 도입해 커밋 로그만으로 작업 성격이 보이게 했고, 릴리즈 노트는 이 타입별로 묶어 만듭니다. 버전 기준 자동 릴리즈·PR 제목 라벨러·Node 버전 통일도 같은 워크플로에 넣어, 수기 릴리즈 문서 작성을 없앴습니다. 릴리즈 버전 판정과 릴리즈 PR 생성은 슬래시 커맨드(<code>/release-version</code>·<code>/release-pr</code>)로 만들어 에이전트가 같은 절차를 따르게 했습니다.</p>
+    <p>Next.js 정적 빌드 결과물을 AWS S3에 동기화하는 배포 파이프라인도 GitHub Actions로 만들었습니다.</p>
+    <figure class="shot todo"><figcaption>📷 자동 생성된 릴리즈 노트 캡처</figcaption></figure>
+
+    <h4>돌아보면</h4>
+    <p class="todo">규칙을 쌓는 것까지는 자동화했지만, 규칙이 실제로 재발을 줄였는지 측정하는 장치는 만들지 않았습니다. 다음 단계는 리뷰 지적을 규칙 ID로 태깅해 재발 횟수를 세는 것입니다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail" id="partner" aria-labelledby="partner-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="partner-t">전문가 매칭 플랫폼 신규 런칭 (Qshop Partner)</h3>
+    <p class="meta">2025.07 ~ 2026.01 · 팀 4명(FE 2, BE 2) · 프론트엔드 주 개발</p>
+    <p class="site-links"><a href="https://qshop.ai/expert/portfolio">qshop.ai/expert</a></p>
+
+    <figure class="shot todo"><figcaption>📷 전문가 포트폴리오 화면 + 매칭 플로우</figcaption></figure>
+
+    <h4>모킹 계층</h4>
+    <p>백엔드 API가 없는 상태에서 화면 개발을 먼저 시작하려고, 화면 코드는 실제 API를 부르는 그대로 두고 응답만 갈아 끼우는 구조로 만들었습니다.</p>
+    <ol class="flow" aria-label="모킹 구조">
+      <li><b>화면 · 훅</b>실제 API 호출 코드 그대로</li>
+      <li><b>Axios 인스턴스</b>요청 경로 하나</li>
+      <li><b>개발 초기</b><code>enableMock</code> 켜면 MockAdapter가 응답</li>
+      <li><b>API 준비 후</b>설정을 끄면 같은 코드가 실제 백엔드로</li>
+    </ol>
+    <ul>
+      <li>Axios Mock Adapter 기반 fake API 7종 중 5종과 목 데이터 작성</li>
+      <li>뷰와 컴포넌트를 분리해 비즈니스 로직과 렌더링의 결합도를 낮춤</li>
+      <li>API 요청/응답 모델까지 TypeScript 적용</li>
+    </ul>
+
+    <div class="why todo">
+      <p><strong>왜 이 방법인가</strong> — 모킹을 Axios 어댑터 계층에 둔 이유는 화면 코드를 실제 API를 부르는 코드 그대로 두고, 백엔드가 준비되면 설정 하나(<code>enableMock</code>)만 끄면 되기 때문입니다.</p>
+    </div>
+
+    <h4>돌아보면</h4>
+    <p class="todo">역제안한 스키마가 그대로 받아들여지지 않은 부분은 목 데이터와 실제 응답이 어긋나 연동 때 다시 맞춰야 했습니다. 다음에는 목 데이터를 공유 타입에서 생성해 어긋남을 컴파일 단계에서 잡겠습니다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail" id="admin" aria-labelledby="admin-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="admin-t">쇼핑몰 관리자 (Qshop Admin)</h3>
+    <p class="meta">2022.11 ~ 현재 · 초기 구축 FE 3 · BE 2 · PM 1 · 디자이너 1</p>
+    <p class="site-links"><a href="https://qshop.ai/">qshop.ai</a> · <a href="https://qshop.featureos.app/changelog">업데이트 기록</a></p>
+    <img class="shot-img" src="assets/admin-dashboard.jpg" width="1600" height="1232" loading="lazy" alt="Qshop 관리자 홈 화면 — 빠른 시작 체크리스트와 주문·취소·상품·회원 현황 카드">
+    <p>쇼핑몰 운영자가 상품·주문·결제를 관리하는 화면입니다. 프로토타입이 있던 상태에서 본격 구축 단계부터 참여해 지금까지 맡고 있습니다.</p>
+
+    <h4>대용량 파일 업로드</h4>
+    <p>무형상품 파일을 최대 500MB까지 올릴 수 있도록 S3 Multipart Upload로 업로드를 만들었습니다(2024.08).</p>
+    <ol class="flow" aria-label="파일 업로드 흐름">
+      <li><b>나누기</b>파일을 10MB 파트로 분할</li>
+      <li><b>병렬 전송</b><code>Promise.all</code>로 파트를 동시에 전송</li>
+      <li><b>합치기</b>모든 파트가 끝나면 Complete 호출</li>
+      <li><b>진행률</b>업로드 진행률을 화면에 표시</li>
+    </ol>
+    <figure class="shot todo"><figcaption>📷 업로드 진행률 UI</figcaption></figure>
+
+    <h4>PG 결제 연동</h4>
+    <p>토스페이먼츠는 결제 모달(2023.09)부터 설정·웹훅 안내, 간편결제(2024.01 ~ 02), 온보딩 신청(2024.03), 가입비 결제(2024.04)까지 연동했고, 기술 연동과 함께 PG사 심사·온보딩 절차도 거쳤습니다. 동료가 붙인 나이스페이·KG모빌리언스 연동에는 에스크로 사용 여부 옵션을 추가했습니다(2025.07).</p>
+
+    <h4>공용 컴포넌트 · 폼</h4>
+    <p>입력·버튼·Tab·DatePicker·Pagination 등 관리자 공용 컴포넌트를 만들었습니다. Tab은 Context 기반 Compound 패턴으로 만들어(2024.09) 탭 목록과 패널이 props를 따로 넘기지 않고 선택 상태를 공유합니다.</p>
+    <p>상품·후기·게시글처럼 입력 칸이 많은 폼은 React Hook Form 비제어 방식으로 불필요한 리렌더를 없애고, 겹치는 Zod 스키마를 모듈로 나눠 필드가 늘어도 검증을 선언적으로 유지했습니다.</p>
+
+    <h4>추가옵션 · 엑셀 일괄 등록</h4>
+    <p>상품 추가옵션을 관리자 설정부터 쇼핑몰 주문까지 이었습니다(2026.09). "추가옵션은 주문 이후 독립 품목"이라는 전제를 관리자·쇼핑몰·백엔드가 같게 쓰도록 저장소 문서끼리 서로 참조하게 해 두었습니다.</p>
+    <ul>
+      <li><strong>관리자</strong> — 상품 등록·수정의 추가옵션 설정, 주문 목록·상세·프린트·클레임 처리에 추가옵션 표시·정렬</li>
+      <li><strong>쇼핑몰</strong> — 상품 상세 선택 → 장바구니 → 주문서 → 마이페이지 주문·취소·반품까지 금액 계산과 표시</li>
+      <li><strong>엑셀 일괄 등록</strong> — 업로드 뒤 서버 처리 결과를 폴링하는 비동기 흐름, 요금제(Growth)별 기능 잠금 다이얼로그</li>
+    </ul>
+    <figure class="shot todo"><figcaption>📷 상품 등록 폼(추가옵션)</figcaption></figure>
+  </article>
+</dialog>
+
+<dialog class="detail" id="landing" aria-labelledby="landing-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="landing-t">자사 서비스 랜딩페이지 리뉴얼 (Qshop)</h3>
+    <p class="meta">2025.08 ~ 2025.11 · FE 1(단독) · PM 1 · 디자이너 1 · Next.js, Framer Motion, Mixpanel, GTM, GA4</p>
+    <p class="site-links"><a href="https://qshop.ai/">qshop.ai</a></p>
+    <p>Qshop 서비스 소개·가입 페이지입니다. 이탈 지점을 알 수 없어 개선 방향을 데이터로 정할 수 없던 상태에서 리뉴얼을 맡았습니다.</p>
+
+    <h4>분석 환경</h4>
+    <ul>
+      <li>Mixpanel·GTM을 연동해 유입부터 이탈까지 추적하는 분석 환경 구축</li>
+      <li>그로스팀이 광고 효율을 확인하고 전략을 고치는 데 쓰도록 회원가입 CPA 이벤트 설계</li>
+    </ul>
+
+    <h4>인터랙션</h4>
+    <p>Framer Motion으로 스크롤 애니메이션과 마이크로 인터랙션을 다시 만들었습니다.</p>
+    <figure class="shot todo"><figcaption>📷 스크롤 인터랙션 영상</figcaption></figure>
+
+    <h4>개편 후 첫 화면 클릭 분포</h4>
+    <img class="shot-img" src="assets/landing-heatmap.png" width="647" height="400" loading="lazy" alt="리뉴얼한 랜딩 첫 화면의 Microsoft Clarity 클릭 히트맵 — 검색 입력창과 CTA에 클릭이 몰려 있다">
+    <p class="meta">Microsoft Clarity 클릭 히트맵 — 검색 입력창과 CTA에 클릭이 몰려 있습니다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail" id="aidkr-web" aria-labelledby="aidkr-web-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="aidkr-web-t">회사 홈페이지 · 팜스플랜 랜딩 (한국축산데이터)</h3>
+    <p class="meta">2022.03 ~ 2022.07 · FE 1(단독) · 디자이너 1</p>
+    <p class="site-links"><a href="https://www.aidkr.com/">aidkr.com</a> · <a href="https://www.farmsplan.com/">farmsplan.com</a></p>
+    <img class="shot-img" src="assets/aidkr-home.jpg" width="1600" height="877" loading="lazy" alt="한국축산데이터 홈페이지 — 영상 슬라이더 히어로 영역">
+
+    <h4>회사 홈페이지 리뉴얼 · 2022.04</h4>
+    <p class="meta">Next.js, MUI, Framer Motion, i18next</p>
+    <ul>
+      <li>Next.js로 전환해 초기 로딩 속도를 개선하고 SEO에 대응</li>
+      <li>첫 화면의 고화질 영상 슬라이더를 한꺼번에 불러오느라 초기 로딩이 늦어지던 문제를, 썸네일·스켈레톤을 먼저 보여 주고 영상으로 넘어가는 방식으로 완화</li>
+      <li>MUI로 화면 간 디자인을 맞추고, Framer Motion으로 인터랙션 구현</li>
+      <li>i18next로 한/영 다국어 체계 구축</li>
+    </ul>
+
+    <h4>팜스플랜 랜딩페이지 · 2022.05 ~ 2022.06</h4>
+    <p class="meta">React, Vite, React Hook Form, i18next</p>
+    <ul>
+      <li>React + Vite로 만들고 i18next로 다국어 대응</li>
+      <li>문의 폼을 React Hook Form 비제어 방식으로 만들어 입력 중 리렌더를 줄이고 검증 로직을 규격화</li>
+      <li>PC·태블릿·모바일 반응형 퍼블리싱</li>
+    </ul>
+    <figure class="shot todo"><figcaption>📷 반응형 3종(PC·태블릿·모바일) 비교</figcaption></figure>
+  </article>
+</dialog>
+
+<dialog class="detail ts" id="ts-thumbnail" aria-labelledby="ts-thumbnail-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="ts-thumbnail-t">배포한 게 없는데 썸네일이 자글거린다</h3>
+    <dl>
+      <dt>현상</dt><dd>게시판 대표이미지(썸네일)가 자글자글 깨져 보인다는 CS. 고객이 설정을 건드린 적이 없고, 권장 크기 이미지로도 똑같이 재현됐습니다. 특정 사이트가 아니라 가이드 사이트에서도, 에디터·랜딩 양쪽에서 발생했습니다.</dd>
+      <dt>좁혀 들어간 과정</dt><dd>같은 시기에 프론트 변경·배포가 없었습니다. 코드가 그대로인데 결과가 바뀌었다면 <strong>코드 회귀가 아니라 환경 변화</strong>입니다. 썸네일에 걸린 CSS를 하나씩 끄다가 <code>image-rendering</code>을 끄면 정상으로 돌아오는 것을 확인했습니다.</dd>
+      <dt>원인</dt><dd>썸네일에 걸려 있던 <code>image-rendering</code> 값. 그동안 Chrome이 이 값을 적용하지 않다가 <strong>Chrome 149부터 실제로 적용</strong>하면서, 축소 렌더링되는 썸네일에 계단 현상이 나타났습니다.</dd>
+      <dt>해결</dt><dd>해당 속성을 제거하고 게시판·상품 썸네일을 함께 수정, dev QA 후 정기배포.</dd>
+    </dl>
+    <p class="lesson">배포한 게 없는데 갑자기 생긴 렌더링 이슈는 브라우저 릴리스 노트부터 확인한다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail ts" id="ts-border" aria-labelledby="ts-border-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="ts-border-t">Windows에서만 사라지는 1px 테두리</h3>
+    <dl>
+      <dt>현상</dt><dd>상품 슬라이드 블록에 테두리를 적용하면 <strong>Windows에서만</strong> 좌측 테두리가 보이지 않았습니다. 뷰포트를 줄이면 사라지기도 하고, macOS에서는 정상이었습니다.</dd>
+      <dt>좁혀 들어간 과정</dt><dd>OS에 따라 갈리니 코드보다 <strong>렌더링 방식 차이</strong>를 의심했습니다. Windows 디스플레이 배율을 100%로 바꾸면 정상 표시되는 것을 확인해, 배율(125%·150%)이 만드는 소수점 픽셀이 원인이라고 좁혔습니다.</dd>
+      <dt>원인</dt><dd>배율 환경에서 CSS 1px 보더가 소수점 물리 픽셀이 되고, Windows는 이를 흐릿하게라도 그리는 macOS와 달리 <strong>0으로 내림</strong>해 선이 사라집니다.</dd>
+      <dt>대응</dt><dd>1px 외곽선을 <code>border</code> 대신 소수점 내림에 영향받지 않는 <code>box-shadow: 0 0 0 1px</code> 방식으로 바꾸는 대안을 정리하고, 원인과 함께 CS에 안내</dd>
+    </dl>
+    <p class="lesson">"모니터의 점은 0.5개를 켤 수 없습니다. Mac은 흐릿하게라도 그려 주지만 Windows는 칼같이 잘라냅니다." — 비개발자에게 설명할 수 있어야 해결이 끝난다.</p>
+  </article>
+</dialog>
+
+<dialog class="detail ts" id="ts-devtools" aria-labelledby="ts-devtools-t">
+  <form method="dialog" class="close"><button aria-label="닫기">✕</button></form>
+  <article class="detail-body">
+    <h3 id="ts-devtools-t">개발자도구를 켜면 사라지는 버그</h3>
+    <dl>
+      <dt>현상</dt><dd>flip 애니메이션 텍스트 블록이 간헐적으로 <strong>완전히 공백</strong>으로 떴습니다. 원래 텍스트조차 안 보이고, <strong>화면을 클릭하면 그제야</strong> 나타났습니다.</dd>
+      <dt>좁혀 들어간 과정</dt><dd>DevTools를 켜면 증상이 사라졌습니다. 콘솔로 찍으면 <code>opacity: 1</code>, transform은 단위행렬, 애니메이션은 <code>finished</code> — <strong>computed style은 전부 정상인데 픽셀만 공백</strong>이었습니다. 로직이 아니라 합성·페인트 단계의 문제라는 뜻이었고, <code>fade</code>·<code>scale</code> 계열은 멀쩡하고 flip에서만 생긴다는 점이 단서가 됐습니다.</dd>
+      <dt>원인</dt><dd>flip의 3D 회전(<code>rotateX/Y(90deg)</code>)이 90°에서 요소를 <strong>0px로 투영</strong>하고, GPU 합성 레이어가 그 순간 빈 텍스처로 캐시된 뒤 정면으로 돌아와도 다시 그려지지 않았습니다. 클릭이 리페인트를 일으켜 뒤늦게 보였던 것입니다.</dd>
+      <dt>해결</dt><dd>회전 시작 각도를 <strong>90° → 60°</strong>로 제한해 0px 자체를 만들지 않게 했습니다. <code>perspective()</code>는 유지해 입체감은 그대로입니다.</dd>
+      <dt>폐기한 시도</dt><dd>2D <code>scaleY</code> 대체(입체감 상실), <code>backface-visibility: hidden</code>, keyframe <code>perspective()</code> 복원, JS 강제 재래스터화 — 효과가 없거나 환경에 따라 달랐습니다. 0px를 안 만드는 것이 유일하게 결정적이었습니다.</dd>
+    </dl>
+    <p class="lesson">렌더링 검증은 반드시 DevTools를 닫고 한다.</p>
+  </article>
+</dialog>
+
+<script>
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function selectTab(tab, focus) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(t));
+    // 좌우 화살표로 탭 이동 (WAI-ARIA tabs 패턴)
+    t.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) selectTab(tabs[(i + step + tabs.length) % tabs.length], true);
+    });
+  });
+  document.querySelector('.tabs').hidden = false;
+  selectTab(tabs[0]);
+
+  // 주소의 #id가 상세(dialog)면 모달로 열고, 아니면 그 요소가 든 탭을 연 뒤 스크롤
+  function syncDetail() {
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'DIALOG') { el.showModal(); el.scrollTop = 0; return; }
+    const panel = el.closest('[role="tabpanel"]');
+    if (panel) selectTab(document.getElementById(panel.getAttribute('aria-labelledby')));
+    el.scrollIntoView();
+  }
+  document.querySelectorAll('dialog.detail').forEach((d) => {
+    // 닫으면 주소에서 #id를 지워 같은 카드를 다시 열 수 있게
+    d.addEventListener('close', () => {
+      if (location.hash === '#' + d.id) history.replaceState(null, '', location.pathname + location.search);
+    });
+    // 바깥(배경) 클릭으로 닫기
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  });
+  addEventListener('hashchange', syncDetail);
+  syncDetail();
+</script>
+</body>
+</html>
