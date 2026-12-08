@@ -14,9 +14,10 @@
     .hero { padding: 24px 0 8px; }
     .hero .links a { font-weight: 600; }
 
-    /* 회사·사이드 탭 */
-    .tabs { display: flex; gap: 4px; margin: 56px 0 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-    .tabs button { flex: none; margin-bottom: -1px; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    /* 회사·사이드·트러블슈팅·리뷰 탭. 밑줄은 그림자로 그려 버튼이 영역 밖으로 넘치지 않게 (넘치면 세로 스크롤바가 생김) */
+    .tabs { display: flex; gap: 4px; margin: 56px 0 28px; box-shadow: inset 0 -1px 0 var(--line); overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .tabs button:hover { color: var(--fg); }
     .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 
@@ -24,15 +25,12 @@
     .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
     .card h4 { font-size: 16px; margin: 0 0 2px; }
-    .card .badge { align-self: flex-start; margin-bottom: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+    .card .product { align-self: flex-start; margin-bottom: 8px; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
 
-    /* 회사 → 제품 그룹 */
-    .company-meta { margin-bottom: 8px; }
-    .group { padding: 28px 0; border-top: 1px dashed var(--line); }
-    .company-meta + .group { border-top: 0; padding-top: 8px; }
-    .group > h3 { font-size: 19px; }
-    .group > .meta { margin-bottom: 16px; }
-    .sub-label { margin: 24px 0 10px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; }
+    .company-meta { margin-bottom: 16px; }
+    /* 패널 제목: 탭이 이름을 대신할 때는 숨기고, 인쇄·JS 없음(탭 숨김)일 때만 보인다 */
+    .panel-title { margin: 48px 0 4px; }
+    .tabs:not([hidden]) ~ [role="tabpanel"] > .panel-title { display: none; }
     .card > p:last-child { margin-bottom: 0; }
     .card .links { margin: 0 0 12px; }
 
@@ -133,11 +131,14 @@
     @media print {
       .tabs { display: none; }
       [role="tabpanel"][hidden] { display: block; }
+      .tabs:not([hidden]) ~ [role="tabpanel"] > .panel-title { display: block; }
+      .card .more { display: none; }
     }
 
     @media (max-width: 640px) {
       .tabs { margin-top: 40px; gap: 0; }
       .tabs button { flex: 1 1 auto; padding: 10px 4px; font-size: 14px; }
+      .tabs .long { display: none; }
       .cards, .quotes { grid-template-columns: 1fr; }
       dialog.detail { width: 100%; height: 100%; max-height: none; margin: 0; border: 0; border-radius: 0; }
       .detail-body { padding: 4px 20px 40px; }
@@ -160,122 +161,67 @@
     </ul>
   </header>
 
-  <!-- 회사·사이드 탭. JS가 없으면 탭 목록은 숨고 세 패널이 모두 보인다 -->
+  <!-- JS가 없으면 탭 목록은 숨고 패널이 모두 보인다. 좁은 화면에서는 .long을 숨겨 다섯 탭이 한 줄에 들어가게 -->
   <div class="tabs" role="tablist" aria-label="경력 구분" hidden>
-    <button type="button" role="tab" id="tab-squares" aria-controls="squares">주식회사 스퀘어스</button>
-    <button type="button" role="tab" id="tab-aidkr" aria-controls="aidkr">한국축산데이터</button>
-    <button type="button" role="tab" id="tab-side" aria-controls="side">사이드 프로젝트</button>
+    <button type="button" role="tab" id="tab-squares" aria-controls="squares"><span class="long">주식회사 </span>스퀘어스</button>
+    <button type="button" role="tab" id="tab-aidkr" aria-controls="aidkr"><span class="long">한국</span>축산데이터</button>
+    <button type="button" role="tab" id="tab-side" aria-controls="side">사이드<span class="long"> 프로젝트</span></button>
+    <button type="button" role="tab" id="tab-ts" aria-controls="troubleshooting">트러블슈팅</button>
+    <button type="button" role="tab" id="tab-reviews" aria-controls="reviews"><span class="long">동료 </span>리뷰</button>
   </div>
 
-  <!-- 회사 → 제품별 그룹. 카드에 "자세히 보기"가 있으면 아래 dialog로 상세가 열린다 -->
+  <!-- 카드 위 태그가 제품. 카드를 누르면 아래 dialog로 상세가 열린다 -->
   <section id="squares" role="tabpanel" aria-labelledby="tab-squares">
+    <h2 class="panel-title">주식회사 스퀘어스</h2>
     <p class="meta company-meta">2022.08 ~ 현재 · 노코드 웹빌더 Qshop·QUV를 만드는 커머스 SaaS</p>
-
-    <div class="group" id="g-site">
-      <h3>Qshop 사이트 · 노코드 웹빌더</h3>
-      <p class="meta">고객이 웹빌더로 만든 페이지를 방문객에게 그리는 사이트와, 그 페이지를 편집하는 에디터</p>
-      <div class="cards">
-        <a class="card main" href="#ssr">
-          <span class="badge">대표</span>
-          <h4>AI 검색(GEO) 대응 서버 사이드 렌더링(SSR) 전환</h4>
-          <p class="meta">2026.08 ~ 2026.11 · 1인 프로젝트</p>
-          <p>서버 하나가 여러 고객 사이트를 렌더하는 구조라, 데이터 섞임·hydration 오류를 켜기 전에 숫자로 판정하는 도구부터 만들었습니다.</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
-
-      <p class="sub-label">트러블슈팅</p>
-      <div class="cards">
-        <a class="card ts-card" href="#ts-thumbnail">
-          <h4>배포한 게 없는데 썸네일이 자글거린다</h4>
-          <p>코드 변경 없이 생긴 렌더링 이슈 — 원인은 Chrome 149의 <code>image-rendering</code> 적용</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-        <a class="card ts-card" href="#ts-border">
-          <h4>Windows에서만 사라지는 1px 테두리</h4>
-          <p>디스플레이 배율이 만드는 소수점 픽셀을 Windows는 0으로 내린다</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-        <a class="card ts-card" href="#ts-devtools">
-          <h4>개발자도구를 켜면 사라지는 버그</h4>
-          <p>computed style은 정상인데 픽셀만 공백 — 3D 회전과 GPU 합성 레이어</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="group" id="g-quv">
-      <h3>QUV</h3>
-      <p class="meta">레거시 PHP로 운영 중인 노코드 웹빌더 — 에디터·대시보드</p>
-      <div class="cards">
-        <a class="card main" href="#migration">
-          <span class="badge">대표</span>
-          <h4>제휴사 SSO 종료에 따른 회원 계정 이관</h4>
-          <p class="meta">2026.07 ~ 현재 · 팀 2명</p>
-          <p>두 DB를 한 트랜잭션으로 묶을 수 없어, 로그인 계정부터 확정하고 실패는 케이스별 알림·원복으로 마무리하게 설계했습니다.</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="group" id="g-team">
-      <h3>개발 환경 · 협업</h3>
-      <p class="meta">특정 제품이 아니라 여러 레포에 걸친 팀의 작업 방식</p>
-      <div class="cards">
-        <a class="card main" href="#ai">
-          <span class="badge">대표</span>
-          <h4>AI 에이전트 협업 체계 구축</h4>
-          <p class="meta">2026.07 ~ 현재 · 개발팀 공용, 5개 레포</p>
-          <p>리뷰 지적·팀 용어·작업 지식이 세션마다 사라지지 않도록 규칙을 훅으로 자동 주입하는 체계를 만들고, 릴리즈·배포도 자동화했습니다.</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="group" id="g-partner">
-      <h3>Qshop Partner</h3>
-      <p class="meta">전문가와 고객을 잇는 매칭 플랫폼</p>
-      <div class="cards">
-        <a class="card main" href="#partner">
-          <span class="badge">대표</span>
-          <h4>전문가 매칭 플랫폼 신규 런칭</h4>
-          <p class="meta">2025.07 ~ 2026.01 · 팀 4명</p>
-          <p>백엔드 API가 없는 상태에서, 설정 하나로 실제 API로 바뀌는 모킹 계층을 두고 화면 개발을 먼저 시작했습니다.</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="group" id="g-admin">
-      <h3>Qshop 관리자</h3>
-      <p class="meta">쇼핑몰 운영자가 상품·주문·결제를 관리하는 관리자</p>
-      <div class="cards">
-        <a class="card main" href="#admin">
-          <span class="badge">대표</span>
-          <h4>쇼핑몰 관리자 (Qshop Admin)</h4>
-          <p class="meta">2022.11 ~ 현재 · 초기 구축 팀 7명</p>
-          <p>본격 구축 단계부터 4년째 맡고 있는 관리자입니다. 토스페이먼츠 결제, 대용량 파일 업로드, 공용 컴포넌트, 추가옵션·엑셀 일괄 등록을 만들었습니다.</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="group" id="g-landing">
-      <h3>Qshop 랜딩</h3>
-      <p class="meta">Qshop 서비스 소개·가입 페이지</p>
-      <div class="cards">
-        <a class="card main" href="#landing">
-          <span class="badge">대표</span>
-          <h4>자사 서비스 랜딩페이지 리뉴얼</h4>
-          <p class="meta">2025.08 ~ 2025.11 · FE 1(단독)</p>
-          <p>이탈 지점을 알 수 없던 랜딩에 유입부터 이탈까지 추적하는 분석 환경을 만들고, 화면과 인터랙션을 다시 만들었습니다.</p>
-          <span class="more">자세히 보기 →</span>
-        </a>
-      </div>
+    <div class="cards">
+      <a class="card main" href="#ssr">
+        <span class="product">Qshop 사이트 · 노코드 웹빌더</span>
+        <h4>AI 검색(GEO) 대응 서버 사이드 렌더링(SSR) 전환</h4>
+        <p class="meta">2026.08 ~ 2026.11 · 1인 프로젝트</p>
+        <p>서버 하나가 여러 고객 사이트를 렌더하는 구조라, 데이터 섞임·hydration 오류를 켜기 전에 숫자로 판정하는 도구부터 만들었습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card main" href="#migration">
+        <span class="product">QUV · 레거시 노코드 웹빌더</span>
+        <h4>제휴사 SSO 종료에 따른 회원 계정 이관</h4>
+        <p class="meta">2026.07 ~ 현재 · 팀 2명</p>
+        <p>두 DB를 한 트랜잭션으로 묶을 수 없어, 로그인 계정부터 확정하고 실패는 케이스별 알림·원복으로 마무리하게 설계했습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card main" href="#ai">
+        <span class="product">개발 환경 · 협업</span>
+        <h4>AI 에이전트 협업 체계 구축</h4>
+        <p class="meta">2026.07 ~ 현재 · 개발팀 공용, 5개 레포</p>
+        <p>리뷰 지적·팀 용어·작업 지식이 세션마다 사라지지 않도록 규칙을 훅으로 자동 주입하는 체계를 만들고, 릴리즈·배포도 자동화했습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card main" href="#partner">
+        <span class="product">Qshop Partner</span>
+        <h4>전문가 매칭 플랫폼 신규 런칭</h4>
+        <p class="meta">2025.07 ~ 2026.01 · 팀 4명</p>
+        <p>백엔드 API가 없는 상태에서, 설정 하나로 실제 API로 바뀌는 모킹 계층을 두고 화면 개발을 먼저 시작했습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card main" href="#admin">
+        <span class="product">Qshop 관리자</span>
+        <h4>쇼핑몰 관리자 (Qshop Admin)</h4>
+        <p class="meta">2022.11 ~ 현재 · 초기 구축 팀 7명</p>
+        <p>본격 구축 단계부터 4년째 맡고 있는 관리자입니다. 토스페이먼츠 결제, 대용량 파일 업로드, 공용 컴포넌트, 추가옵션·엑셀 일괄 등록을 만들었습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card main" href="#landing">
+        <span class="product">Qshop 랜딩</span>
+        <h4>자사 서비스 랜딩페이지 리뉴얼</h4>
+        <p class="meta">2025.08 ~ 2025.11 · FE 1(단독)</p>
+        <p>이탈 지점을 알 수 없던 랜딩에 유입부터 이탈까지 추적하는 분석 환경을 만들고, 화면과 인터랙션을 다시 만들었습니다.</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
     </div>
   </section>
 
   <section id="aidkr" role="tabpanel" aria-labelledby="tab-aidkr">
+    <h2 class="panel-title">한국축산데이터</h2>
     <p class="meta company-meta">2022.03 ~ 2022.07</p>
     <div class="cards">
       <a class="card main" href="#aidkr-web">
@@ -288,6 +234,7 @@
   </section>
 
   <section id="side" role="tabpanel" aria-labelledby="tab-side">
+    <h2 class="panel-title">사이드 프로젝트</h2>
     <div class="cards">
       <article class="card" id="history-shorts">
         <h4>역사 쇼츠 채널 — AI 에이전트 콘텐츠 제작 파이프라인</h4>
@@ -317,10 +264,31 @@
     </div>
   </section>
 
-  <!-- 동료 리뷰 -->
-  <section aria-labelledby="reviews">
-    <h2 id="reviews">동료 리뷰</h2>
-    <p class="meta">Qshop Admin 런칭 직후 사내 익명 동료 리뷰(2024.01)에서 옮겼습니다.</p>
+  <section id="troubleshooting" role="tabpanel" aria-labelledby="tab-ts">
+    <h2 class="panel-title">트러블슈팅</h2>
+    <p class="meta company-meta">주식회사 스퀘어스 · Qshop 사이트에서 겪은 렌더링 문제</p>
+    <div class="cards">
+      <a class="card ts-card" href="#ts-thumbnail">
+        <h4>배포한 게 없는데 썸네일이 자글거린다</h4>
+        <p>코드 변경 없이 생긴 렌더링 이슈 — 원인은 Chrome 149의 <code>image-rendering</code> 적용</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card ts-card" href="#ts-border">
+        <h4>Windows에서만 사라지는 1px 테두리</h4>
+        <p>디스플레이 배율이 만드는 소수점 픽셀을 Windows는 0으로 내린다</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+      <a class="card ts-card" href="#ts-devtools">
+        <h4>개발자도구를 켜면 사라지는 버그</h4>
+        <p>computed style은 정상인데 픽셀만 공백 — 3D 회전과 GPU 합성 레이어</p>
+        <span class="more">자세히 보기 →</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="reviews" role="tabpanel" aria-labelledby="tab-reviews">
+    <h2 class="panel-title">동료 리뷰</h2>
+    <p class="meta company-meta">Qshop Admin 런칭 직후 사내 익명 동료 리뷰(2024.01)에서 옮겼습니다.</p>
     <ul class="quotes">
       <li><blockquote>
         <p>맡긴 업무에 대한 책임감이 뛰어나시고, 항상 만족스러운 결과를 내주십니다. 작업 중이신 파트에 대해 어떤식으로 어떻게 진행되고 있는지 묻지 않아도 잘 정리해서 공유해주시고 피드백 반영도 빠릅니다.</p>
